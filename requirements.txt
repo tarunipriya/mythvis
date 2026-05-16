@@ -1,0 +1,9 @@
+groq
+moviepy==1.0.3
+pillow
+requests
+flask
+flask-cors
+imageio
+imageio-ffmpeg
+pyttsx3

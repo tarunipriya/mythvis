@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MythVis AI — Mythology Video Generator</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4a853;
+            --gold-lt: #f0c97a;
+            --gold-dk: #8c6a2a;
+            --ember: #c2440a;
+            --deep: #0b0704;
+            --panel: #120e08;
+            --panel2: #1c160d;
+            --text: #e8dcc8;
+            --muted: #8a7a62;
+            --border: rgba(212, 168, 83, 0.18);
+            --border2: rgba(212, 168, 83, 0.35);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--deep);
+            color: var(--text);
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 18px;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Ornamental background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% 0%, rgba(212, 168, 83, 0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 40% 40% at 10% 80%, rgba(194, 68, 10, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse 30% 30% at 90% 20%, rgba(194, 68, 10, 0.04) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* Mandala corner decoration */
+        body::after {
+            content: '❋';
+            position: fixed;
+            top: 18px;
+            right: 22px;
+            font-size: 28px;
+            color: var(--gold-dk);
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+            animation: spin 30s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 6rem;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+            border-bottom: 0.5px solid var(--border);
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        header::before {
+            content: '— ॐ —';
+            display: block;
+            font-size: 14px;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 900;
+            color: var(--gold-lt);
+            letter-spacing: 0.05em;
+            line-height: 1.1;
+            text-shadow: 0 0 60px rgba(212, 168, 83, 0.3);
+        }
+
+        .subtitle {
+            font-family: 'Crimson Text', serif;
+            font-style: italic;
+            color: var(--muted);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            letter-spacing: 0.02em;
+        }
+
+        /* Input section */
+        .input-card {
+            background: var(--panel);
+            border: 0.5px solid var(--border);
+            border-radius: 2px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .input-card::before,
+        .input-card::after {
+            content: '◆';
+            position: absolute;
+            color: var(--gold-dk);
+            font-size: 10px;
+            opacity: 0.5;
+        }
+
+        .input-card::before {
+            top: -5px;
+            left: 20px;
+        }
+
+        .input-card::after {
+            bottom: -5px;
+            right: 20px;
+        }
+
+        .field-label {
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            letter-spacing: 0.15em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--deep);
+            border: 0.5px solid var(--border2);
+            border-radius: 1px;
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            font-size: 1.1rem;
+            padding: 0.9rem 1rem;
+            resize: vertical;
+            min-height: 80px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--gold);
+        }
+
+        textarea::placeholder {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .controls-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        select {
+            width: 100%;
+            background: var(--deep);
+            border: 0.5px solid var(--border2);
+            border-radius: 1px;
+            color: var(--text);
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            padding: 0.6rem 0.9rem;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d4a853' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:focus {
+            border-color: var(--gold);
+        }
+
+        /* Quick picks */
+        .quick-label {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            display: block;
+            margin-top: 1.5rem;
+        }
+
+        .quick-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .quick-chip {
+            background: transparent;
+            border: 0.5px solid var(--border2);
+            border-radius: 1px;
+            color: var(--muted);
+            font-family: 'Crimson Text', serif;
+            font-size: 0.85rem;
+            padding: 0.25rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .quick-chip:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(212, 168, 83, 0.05);
+        }
+
+        /* Generate button */
+        .btn-generate {
+            width: 100%;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--gold-dk), var(--gold));
+            border: none;
+            border-radius: 1px;
+            color: var(--deep);
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            padding: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-generate:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress */
+        #progress-section {
+            display: none;
+            margin-bottom: 2rem;
+        }
+
+        .progress-card {
+            background: var(--panel);
+            border: 0.5px solid var(--border);
+            border-radius: 2px;
+            padding: 1.5rem 2rem;
+        }
+
+        .progress-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+            margin-bottom: 1rem;
+        }
+
+        .step-list {
+            list-style: none;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem 0;
+            border-bottom: 0.5px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .step-item:last-child {
+            border-bottom: none;
+        }
+
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--muted);
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .step-dot.active {
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+            animation: pulse 1s infinite;
+        }
+
+        .step-dot.done {
+            background: #4caf72;
+        }
+
+        .step-dot.error {
+            background: var(--ember);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.4
+            }
+        }
+
+        .progress-bar-wrap {
+            height: 3px;
+            background: rgba(212, 168, 83, 0.12);
+            border-radius: 2px;
+            margin-top: 1.2rem;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--gold);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Script preview */
+        #script-section {
+            display: none;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.18em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .epic-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--gold-lt);
+            margin-bottom: 0.25rem;
+        }
+
+        .epic-badge {
+            display: inline-block;
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            color: var(--ember);
+            border: 0.5px solid var(--ember);
+            padding: 2px 10px;
+            border-radius: 1px;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Scene cards */
+        .scene-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .scene-card {
+            background: var(--panel);
+            border: 0.5px solid var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 200px 1fr;
+        }
+
+        .scene-img-wrap {
+            position: relative;
+            background: var(--panel2);
+            min-height: 130px;
+            overflow: hidden;
+        }
+
+        .scene-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .scene-img-wrap img.loaded {
+            opacity: 1;
+        }
+
+        .scene-num {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 11px;
+            color: var(--gold);
+            background: rgba(11, 7, 4, 0.8);
+            padding: 2px 7px;
+            border-radius: 1px;
+        }
+
+        .img-loading {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-dk);
+            font-size: 22px;
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+
+            0%,
+            100% {
+                opacity: 0.3
+            }
+
+            50% {
+                opacity: 0.7
+            }
+        }
+
+        .scene-body {
+            padding: 1rem 1.25rem;
+        }
+
+        .scene-title-text {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--gold-lt);
+            margin-bottom: 0.5rem;
+        }
+
+        .scene-narration {
+            font-family: 'Crimson Text', serif;
+            font-style: italic;
+            font-size: 0.98rem;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .scene-duration {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 0.6rem;
+        }
+
+        /* Result */
+        #result-section {
+            display: none;
+        }
+
+        .result-card {
+            background: var(--panel);
+            border: 0.5px solid var(--gold);
+            border-radius: 2px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .result-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            color: var(--gold-lt);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-meta {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-download {
+            display: inline-block;
+            background: transparent;
+            border: 1px solid var(--gold);
+            border-radius: 1px;
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            padding: 0.7rem 2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-download:hover {
+            background: rgba(212, 168, 83, 0.1);
+        }
+
+        .error-card {
+            background: rgba(194, 68, 10, 0.08);
+            border: 0.5px solid rgba(194, 68, 10, 0.4);
+            border-radius: 2px;
+            padding: 1.25rem 1.5rem;
+            color: #e07050;
+            font-size: 0.95rem;
+            margin-top: 1rem;
+        }
+
+        /* API key notice */
+        .notice {
+            background: rgba(212, 168, 83, 0.05);
+            border: 0.5px solid var(--border);
+            border-radius: 2px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .notice code {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            font-size: 0.8rem;
+            background: rgba(212, 168, 83, 0.1);
+            padding: 1px 5px;
+            border-radius: 2px;
+            font-style: normal;
+        }
+
+        @media (max-width: 580px) {
+            .scene-card {
+                grid-template-columns: 1fr;
+            }
+
+            .scene-img-wrap {
+                min-height: 180px;
+            }
+
+            .controls-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrapper">
+
+        <header>
+            <h1>MythVis AI</h1>
+            <p class="subtitle">Witness the epics — one incident at a time</p>
+        </header>
+
+        <div class="notice">
+            <strong>Setup:</strong> Start the backend with <code>GROQ_API_KEY=your_key python backend/app.py</code> then
+            open this file. The backend runs at <code>http://localhost:5050</code>
+        </div>
+
+        <!-- Input -->
+        <div class="input-card">
+            <label class="field-label" for="incident-input">Describe the incident</label>
+            <textarea id="incident-input" rows="3"
+                placeholder="e.g. Abhimanyu enters the deadly Chakravyuha formation and fights alone against the entire Kaurava army..."></textarea>
+
+            <span class="quick-label">Quick picks</span>
+            <div class="quick-grid" id="quick-picks"></div>
+
+            <div class="controls-row" style="margin-top: 1.25rem;">
+                <div>
+                    <label class="field-label" for="lang-select">Narration language</label>
+                    <select id="lang-select">
+                        <option value="english">English</option>
+                        <option value="telugu">Telugu (తెలుగు)</option>
+                        <option value="both">Both languages</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-label" for="api-url">Backend URL</label>
+                    <input type="text" id="api-url" value="http://localhost:5050"
+                        style="width:100%;background:var(--deep);border:0.5px solid var(--border2);border-radius:1px;color:var(--text);font-family:'Crimson Text',serif;font-size:1rem;padding:0.6rem 0.9rem;outline:none;">
+                </div>
+            </div>
+
+            <button class="btn-generate" id="btn-gen" onclick="startGeneration()">
+                ✦ Generate Sacred Video ✦
+            </button>
+        </div>
+
+        <!-- Progress -->
+        <div id="progress-section">
+            <div class="progress-card">
+                <div class="progress-title">✦ GENERATING YOUR EPIC ✦</div>
+                <ul class="step-list">
+                    <li class="step-item" id="step-script">
+                        <div class="step-dot" id="dot-script"></div>
+                        <span>Expanding the incident into a cinematic script</span>
+                    </li>
+                    <li class="step-item" id="step-images">
+                        <div class="step-dot" id="dot-images"></div>
+                        <span>Generating AI images for each scene</span>
+                    </li>
+                    <li class="step-item" id="step-audio">
+                        <div class="step-dot" id="dot-audio"></div>
+                        <span>Creating narration audio</span>
+                    </li>
+                    <li class="step-item" id="step-video">
+                        <div class="step-dot" id="dot-video"></div>
+                        <span>Assembling the final video</span>
+                    </li>
+                </ul>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Script preview -->
+        <div id="script-section">
+            <div class="section-title">✦ Scene Script</div>
+            <div id="epic-title" class="epic-title"></div>
+            <div id="epic-badge" class="epic-badge"></div>
+            <div class="scene-grid" id="scene-grid"></div>
+        </div>
+
+        <!-- Result -->
+        <div id="result-section">
+            <div class="result-card">
+                <div class="result-icon">🎬</div>
+                <div class="result-title" id="result-title">Your video is ready</div>
+                <div class="result-meta" id="result-meta"></div>
+                <a id="btn-download" class="btn-download" href="#" target="_blank">⬇ Download Video</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const API = () => document.getElementById('api-url').value.trim().replace(/\/$/, '');
+
+        // Load quick picks
+        async function loadQuickPicks() {
+            try {
+                const r = await fetch(`${API()}/api/incidents`);
+                const data = await r.json();
+                const wrap = document.getElementById('quick-picks');
+                data.incidents.forEach(inc => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quick-chip';
+                    btn.textContent = inc.name;
+                    btn.onclick = () => { document.getElementById('incident-input').value = inc.text; };
+                    wrap.appendChild(btn);
+                });
+            } catch (e) {
+                // Backend not running yet — show static chips
+                const incidents = [
+                    { name: 'Abhimanyu Chakravyuha', text: 'Abhimanyu enters the deadly Chakravyuha formation and fights alone against the Kaurava army' },
+                    { name: 'Hanuman Lanka Dahan', text: 'Hanuman sets Lanka on fire after finding Sita in Ashoka Vatika' },
+                    { name: 'Karna Kavach Kundal', text: 'Karna gives away his divine armor Kavach and Kundal to Indra disguised as a brahmin' },
+                    { name: 'Ram Setu Construction', text: 'Vanaras build the Ram Setu bridge across the ocean to reach Lanka' },
+                    { name: 'Draupadi Vastraharan', text: 'Draupadi is humiliated in the Kaurava court and Krishna saves her honor' },
+                ];
+                const wrap = document.getElementById('quick-picks');
+                incidents.forEach(inc => {
+                    const btn = document.createElement('button');
+                    btn.className = 'quick-chip';
+                    btn.textContent = inc.name;
+                    btn.onclick = () => { document.getElementById('incident-input').value = inc.text; };
+                    wrap.appendChild(btn);
+                });
+            }
+        }
+
+        let currentJobId = null;
+        let pollInterval = null;
+
+        async function startGeneration() {
+            const incident = document.getElementById('incident-input').value.trim();
+            const language = document.getElementById('lang-select').value;
+            if (!incident) { alert('Please describe a mythology incident.'); return; }
+
+            // Reset UI
+            document.getElementById('btn-gen').disabled = true;
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('script-section').style.display = 'none';
+            document.getElementById('scene-grid').innerHTML = '';
+            setProgress(0);
+            setAllDots('waiting');
+            document.getElementById('progress-section').style.display = 'block';
+
+            setDot('script', 'active');
+
+            try {
+                // Start job
+                const r = await fetch(`${API()}/api/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ incident, language })
+                });
+                const job = await r.json();
+                if (!job.job_id) throw new Error(job.error || 'Failed to start job');
+                currentJobId = job.job_id;
+
+                // Also get script preview immediately (fast)
+                setTimeout(async () => {
+                    try {
+                        const sr = await fetch(`${API()}/api/quick-script`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ incident, language })
+                        });
+                        const sd = await sr.json();
+                        if (sd.script) renderScript(sd.script, false);
+                    } catch (e) { }
+                }, 2000);
+
+                pollInterval = setInterval(() => pollStatus(currentJobId), 3000);
+
+            } catch (e) {
+                showError(e.message + '\n\nMake sure the backend is running: GROQ_API_KEY=xxx python backend/app.py');
+                document.getElementById('btn-gen').disabled = false;
+            }
+        }
+
+        async function pollStatus(jobId) {
+            try {
+                const r = await fetch(`${API()}/api/status/${jobId}`);
+                const job = await r.json();
+
+                // Update progress steps based on elapsed time / status
+                const elapsed = Date.now() / 1000 - job.started;
+                if (elapsed > 5) { setDot('script', 'done'); setDot('images', 'active'); setProgress(25); }
+                if (elapsed > 30) { setDot('images', 'done'); setDot('audio', 'active'); setProgress(55); }
+                if (elapsed > 50) { setDot('audio', 'done'); setDot('video', 'active'); setProgress(80); }
+
+                if (job.status === 'done') {
+                    clearInterval(pollInterval);
+                    setAllDots('done');
+                    setProgress(100);
+                    if (job.script) renderScript(job.script, true);
+                    setTimeout(() => showResult(job, jobId), 500);
+                    document.getElementById('btn-gen').disabled = false;
+                } else if (job.status === 'error') {
+                    clearInterval(pollInterval);
+                    showError('Error: ' + job.error);
+                    document.getElementById('btn-gen').disabled = false;
+                }
+            } catch (e) { }
+        }
+
+        function renderScript(script, imagesReady) {
+            document.getElementById('epic-title').textContent = script.title;
+            document.getElementById('epic-badge').textContent = script.epic.toUpperCase();
+            document.getElementById('script-section').style.display = 'block';
+
+            const grid = document.getElementById('scene-grid');
+            grid.innerHTML = '';
+            script.scenes.forEach((scene, i) => {
+                const card = document.createElement('div');
+                card.className = 'scene-card';
+                card.id = `scene-card-${scene.scene_number}`;
+
+                const imgSrc = imagesReady ? `${API()}/api/image/${scene.scene_number}` : '';
+
+                card.innerHTML = `
+      <div class="scene-img-wrap">
+        <div class="img-loading" id="img-load-${scene.scene_number}">⌘</div>
+        <img id="img-${scene.scene_number}" src="" alt="Scene ${scene.scene_number}">
+        <div class="scene-num">Scene ${scene.scene_number}</div>
+      </div>
+      <div class="scene-body">
+        <div class="scene-title-text">${scene.title}</div>
+        <div class="scene-narration">${scene.narration}</div>
+        ${scene.telugu_narration ? `<div class="scene-narration" style="margin-top:0.4rem;font-size:0.9rem;color:var(--muted)">${scene.telugu_narration}</div>` : ''}
+        <div class="scene-duration">⏱ ${scene.duration_seconds}s</div>
+      </div>`;
+                grid.appendChild(card);
+
+                if (imgSrc) loadSceneImage(scene.scene_number, imgSrc);
+                else if (!imagesReady) setTimeout(() => pollSceneImage(scene.scene_number), 15000 + i * 8000);
+            });
+        }
+
+        function pollSceneImage(num) {
+            const img = document.getElementById(`img-${num}`);
+            const loader = document.getElementById(`img-load-${num}`);
+            if (!img) return;
+            const src = `${API()}/api/image/${num}?t=${Date.now()}`;
+            const test = new Image();
+            test.onload = () => {
+                img.src = src;
+                img.onload = () => { img.classList.add('loaded'); if (loader) loader.style.display = 'none'; };
+            };
+            test.onerror = () => setTimeout(() => pollSceneImage(num), 10000);
+            test.src = src;
+        }
+
+        function loadSceneImage(num, src) {
+            const img = document.getElementById(`img-${num}`);
+            const loader = document.getElementById(`img-load-${num}`);
+            img.onload = () => { img.classList.add('loaded'); if (loader) loader.style.display = 'none'; };
+            img.onerror = () => setTimeout(() => pollSceneImage(num), 8000);
+            img.src = src;
+        }
+
+        function showResult(job, jobId) {
+            document.getElementById('progress-section').style.display = 'none';
+            const sec = document.getElementById('result-section');
+            sec.style.display = 'block';
+            document.getElementById('result-title').textContent = job.title || 'Your video is ready';
+            document.getElementById('result-meta').textContent = `${job.scenes} scenes · ${job.epic}`;
+            document.getElementById('btn-download').href = `${API()}/api/download/${jobId}`;
+        }
+
+        function showError(msg) {
+            document.getElementById('progress-section').innerHTML +=
+                `<div class="error-card">⚠ ${msg.replace(/\n/g, '<br>')}</div>`;
+        }
+
+        function setDot(name, state) {
+            const d = document.getElementById(`dot-${name}`);
+            if (d) { d.className = `step-dot ${state}`; }
+        }
+        function setAllDots(state) {
+            ['script', 'images', 'audio', 'video'].forEach(n => setDot(n, state));
+        }
+        function setProgress(pct) {
+            document.getElementById('progress-bar').style.width = pct + '%';
+        }
+
+        loadQuickPicks();
+    </script>
+</body>
+
+</html>
